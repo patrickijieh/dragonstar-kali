@@ -2,7 +2,8 @@ DISCLAIMER: THIS IS NOT MY PAPER, THE ORIGINAL PAPER IS WRITTEN BY BRAGA ET AL [
 ORIGINAL GITHUB: [(link)](https://github.com/ddealmei/dragonstar)
 
 ## Operating System
-Kali Linux
+Kali Linux 2026.3
+
 ## Dependencies:
 wget v1.25.0
 make v4.x.x
