@@ -1,6 +1,88 @@
-## DISCLAIMER: THIS IS NOT MY PAPER, THE ORIGINAL PAPER IS WRITTEN BY BRAGA ET AL [(link)](https://ieeexplore.ieee.org/abstract/document/10190549)
-## ORIGINAL GITHUB: [(link)](https://github.com/ddealmei/dragonstar)
+DISCLAIMER: THIS IS NOT MY PAPER, THE ORIGINAL PAPER IS WRITTEN BY BRAGA ET AL [(link)](https://ieeexplore.ieee.org/abstract/document/10190549)
+ORIGINAL GITHUB: [(link)](https://github.com/ddealmei/dragonstar)
 
+## Operating System
+Kali Linux
+## Dependencies:
+wget v1.25.0
+make v4.x.x
+clang v21.x.x
+OpenSSL v1.1.1n
+Docker v29.9.2
+wolfSSL v5.9.4
+automake v1:1.19-3
+autoconf v2.73-2
+libtool v2.6.2-3
+Python v3.14 or higher
+ - Matplotlib 3.10.9
+ - Numpy 2.4.6
+
+You can either decide to build this from source, or build from the Dockerfile.
+The Dockerfile will automatically set up these dependencies for you.
+
+## 1. To build this from source:
+
+```bash
+# build a noasm version of OpenSSL
+wget -O - -nv "https://www.openssl.org/source/openssl-1.1.1n.tar.gz" 2>/dev/null | tar xz > /dev/null
+
+cd openssl-1.1.1n
+RUN ./config --prefix=/opt/local_install no-ssl2 no-tests -g3 -ggdb -gdwarf-4 no-asm 2>&1 >/dev/null
+RUN make --quiet -j 2>/dev/null && make --quiet -j install_sw 2>&1 >/dev/null
+cd ../
+```
+
+```bash
+
+# build HACL*
+cd haclstar/gcc-compatible
+./configure
+cd ../../
+make -C ./haclstar/gcc-compatible CC=clang -j libevercrypt.so
+ln -sf ./haclstar/kremlin/include/kremlin ./haclstar/gcc-compatible/kremlin
+```
+
+```bash
+
+# Build Dragonstar
+cd ./hostap/dragonstar
+make CONFIG_CRYPTO=hacl clean && make -j CONFIG_CRYPTO=hacl
+make CONFIG_CRYPTO=hacl CONFIG_PERF=y clean && make -j CONFIG_CRYPTO=hacl CONFIG_PERF=y
+make CONFIG_CRYPTO=wolfssl clean && make -j CONFIG_CRYPTO=wolfssl
+make CONFIG_CRYPTO=wolfssl CONFIG_PERF=y clean && make -j CONFIG_CRYPTO=wolfssl CONFIG_PERF=y
+make CONFIG_CRYPTO=openssl clean && make -j CONFIG_CRYPTO=openssl
+make CONFIG_CRYPTO=openssl CONFIG_PERF=y clean && make -j CONFIG_CRYPTO=openssl CONFIG_PERF=y
+make CONFIG_CRYPTO=openssl_noasm clean && make -j CONFIG_CRYPTO=openssl_noasm
+make CONFIG_CRYPTO=openssl_noasm CONFIG_PERF=y clean && make -j CONFIG_CRYPTO=openssl_noasm CONFIG_PERF=y
+
+cd ../../
+
+pwd # Should say you are in dragonstar-kali
+export HACL_PATH=$(pwd)/haclstar/gcc-compatible/
+export LD_LIBRARY_PATH=$HACL_PATH:$LD_LIBRARY_PATH
+echo $HACL_PATH | sudo tee /etc/ld.so.conf.d/hacl.conf && sudo ldconfig
+```
+
+## 2. To build the Docker container:
+
+```bash
+sudo docker build --rm -t dragonstar-kali .
+```
+
+To run the Docker container:
+```bash
+sudo docker run --mount type=bind,source="$(pwd)"/shared_folder,target=/home/poc_user/PoC/shared_folder --privileged -it dragonstar-kali
+``` 
+
+
+## To run the experiments:
+```bash
+./scripts/perf_evaluation/bench.sh
+```
+
+The generated graphs after running the experiment will be placed in `shared_folder/`.
+
+Original README from Dragonstar:
 # Dragonstar: A plugin verified cryptographic implementation for Dragonfly
 
 The PAKE Dragonfly is used as SAE(-PT) in WPA3 authentication.

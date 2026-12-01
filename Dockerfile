@@ -14,11 +14,11 @@ RUN make --quiet -j 2>/dev/null && make --quiet -j install_sw 2>&1 >/dev/null
 
 # Build wolfSSL for perf benchmarks
 WORKDIR /tmp
-RUN git clone https://github.com/wolfSSL/wolfssl.git
+RUN wget -O - -nv "https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.4-stable.tar.gz" 2>/dev/null | tar xz > /dev/null
 
-WORKDIR /tmp/wolfssl
+WORKDIR /tmp/wolfssl-5.9.4-stable
 RUN ./autogen.sh 1>/dev/null
-RUN ./configure --enable-wpas 1>/dev/null
+RUN ./configure --enable-wpas --enable-intelasm 1>/dev/null
 RUN make --quiet && make --quiet -j install 1>/dev/null
 
 # Create a user with access to sudo to avoid ACL conflicts in shared_folder
